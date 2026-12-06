@@ -72,8 +72,9 @@
 #include <stdlib.h>
 
 #include "error.h"
-#include "lexxer.h"
 #include "global.h"
+#include "ifdb.h"
+#include "lexxer.h"
 #include "write.h"
 
 extern int yyparse();
@@ -81,6 +82,7 @@ static FILE *myfopen(const char *name, const char *mode);
 static void myfclose(FILE *file, const char *name);
 
 static string_t RoutineListFileName;
+static string_t InterfaceDBFileName;
 
 static void
 parseArgs(int argc, char **argv)
@@ -119,6 +121,15 @@ parseArgs(int argc, char **argv)
 		    if (argc == 0)
 			fatal("missing name for -list option");
 		    RoutineListFileName = strmake(argv[0]);
+		}
+		break;
+      case 'J':
+		if (streql(argv[0], "-J"))
+		{
+		    --argc; ++argv;
+		    if (argc == 0)
+			fatal("missing name for -J option");
+		    InterfaceDBFileName = strmake(argv[0]);
 		}
 		break;
 	      case 's':
@@ -296,6 +307,13 @@ main(int argc, char **argv)
 	FILE *listfile = myfopen (RoutineListFileName, "w");
 	WriteRoutineList (listfile, StatementList);
 	myfclose (listfile, RoutineListFileName);
+      }
+
+    if (InterfaceDBFileName != strNULL)
+      {
+	FILE *dbfile = myfopen (InterfaceDBFileName, "w");
+	WriteInterfaceDB (dbfile, StatementList);
+	myfclose (dbfile, InterfaceDBFileName);
       }
 
     if (BeVerbose)
